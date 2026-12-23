@@ -323,11 +323,37 @@ function render(){
     card.className='scene';
     card.innerHTML='<div id="rotCard" class="rotate-card">????</div>';
     box.appendChild(card);
+    let revealed=false;
+    function reveal(){
+      if(revealed||step!==4)return;
+      revealed=true;
+      $('rotCard').textContent='0605';
+      $('rotCard').style.transform='rotate(0deg)';
+      feedback('カードの裏から数字が浮かび上がった。');
+    }
+    function checkOrientation(){
+      if(window.screen&&typeof window.screen.orientation?.angle==='number'){
+        if(window.screen.orientation.angle===180)reveal();
+      }
+    }
+    function sensor(e){
+      if(step===4&&(e.beta!=null&&Math.abs(e.beta)>150||e.gamma!=null&&Math.abs(e.gamma)>150))reveal();
+    }
+    window.addEventListener('orientationchange',checkOrientation);
+    window.addEventListener('deviceorientation',sensor);
     const rotate=document.createElement('button');
     rotate.className='secondary';
     rotate.style.width='100%';
     rotate.textContent='カードを回転させる';
-    rotate.onclick=()=>{$('rotCard').textContent='0605';$('rotCard').style.transform='rotate(0deg)'};
+    rotate.onclick=async()=>{
+      try{
+        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+          const permission=await DeviceOrientationEvent.requestPermission();
+          if(permission==='granted')window.addEventListener('deviceorientation',sensor);
+        }
+      }catch{}
+      reveal();
+    };
     box.appendChild(rotate);
     answerForm(s.placeholder,s.answer);
   }
