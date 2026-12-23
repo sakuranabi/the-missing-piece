@@ -135,7 +135,7 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 const $=id=>document.getElementById(id);
 const stages=[
 {title:'謎の通知',label:'01 / LOST SIGNAL',story:'画面の封筒から青い光が漏れている。\n「急ぐ人には見えない。星を待つ人だけが次を読む。」\n封筒に隠された反応を見つけよう。',hint:['タップではなく、長押し。','指を離さず、封筒が解錠するまで待つ。'],evidence:'北の欠片：星は待つ人を見つける',type:'hold'},
-{title:'星の行方',label:'02 / CELESTIAL MAP',story:'夜空の星図は、右下の灯台へ向かっている。\n星を動かし、灯台のそばまで導こう。',hint:['スマホを傾けるか、矢印を使って星を動かす。','右へ進んでから下へ進む。スマホセンサーは許可が必要。'],evidence:'東南の欠片：灯台は知らない光を指す',type:'tilt'},
+{title:'星の行方',label:'02 / CELESTIAL MAP',story:'夜空の星図は、右下の灯台へ向かっている。\n星を傾けて導こう。',hint:['端末を右へ傾けてから、下へ傾ける。','灯台のそばまで星を動かす。'],evidence:'東南の欠片：灯台は知らない光を指す',type:'tilt'},
 {title:'暗号の手紙',label:'03 / THREE LAYERS',story:'封筒の裏には暗号と、古いアルファベット表がある。\n\n「MXGR」\n\n暗号の文字は、本当の文字より3つ先にずらして書かれている。\nそれぞれを元の位置へ戻し、隠された英語を読む。',hint:['Aから順に数え直し、暗号の文字より3つ前の文字を探す。','M→J、X→U、G→D、R→O。答えは JUDO。'],evidence:'JUDOの欠片',type:'code',answer:'JUDO',placeholder:'英字を入力'},
 {title:'真夜中の音',label:'04 / THE FOUR CHIME',story:'オルゴールは短い音と長い音を4回鳴らす。\n規則を聞き取り、4桁の番号を組み立てよう。',hint:['短い音＝1、長い音＝2。再生ボタンで実際の長さを聞く。','短・長・短・長なら 1212。'],evidence:'時の欠片：夜は4つの音で重なる',type:'sound',answer:'1212',placeholder:'4桁の数字'},
 {title:'逆さまの世界',label:'05 / UPSIDE DOWN',story:'カードには裏側からしか読めない手順が刻まれている。\n隠された数字を見つけて入力しよう。',hint:['カードではなく、端末そのものの天地を逆にしてみる。','上下を反転した向きでカードが正しく見えるか試してみる。'],evidence:'鏡の欠片：0605',type:'rotate',answer:'0605',placeholder:'4桁の数字'},
@@ -233,32 +233,6 @@ function render(){
       move(Math.max(-5,Math.min(5,e.gamma/8)),Math.max(-5,Math.min(5,(e.beta-35)/8)));
     }
     window.addEventListener('deviceorientation',sensor);
-    const cross=document.createElement('div');
-    cross.className='cross';
-    const cells=[['blank'],['↑',0,-12],['blank'],['←',-12,0],['●',0,0],['→',12,0],['blank'],['↓',0,12],['blank']];
-    cells.forEach(a=>{
-      const b=document.createElement('button');
-      b.className=a[0]==='blank'?'blank':'secondary';
-      b.textContent=a[0]==='blank'?'':a[0];
-      b.onclick=()=>move(a[1]||0,a[2]||0);
-      cross.appendChild(b);
-    });
-    box.appendChild(cross);
-    const sensorButton=document.createElement('button');
-    sensorButton.className='secondary';
-    sensorButton.style.marginTop='10px';
-    sensorButton.textContent='スマホを傾ける';
-    sensorButton.onclick=async()=>{
-      try{
-        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-          const permission=await DeviceOrientationEvent.requestPermission();
-          if(permission!=='granted')throw new Error();
-        }
-        window.addEventListener('deviceorientation',sensor);
-        feedback('傾きセンサーを有効化しました。矢印でも操作できます。');
-      }catch{feedback('このブラウザでは矢印で操作してください。')}
-    };
-    box.appendChild(sensorButton);
   }
 
   else if(s.type==='code'){
