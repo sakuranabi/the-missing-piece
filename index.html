@@ -411,9 +411,13 @@ function render(){
     card.innerHTML='<div id="rotCard" class="rotate-card">????</div>';
     box.appendChild(card);
     let revealed=false;
+    let baselineBeta=null;
+    let baselineZ=null;
+    let inverseTimer=null;
     function reveal(){
       if(revealed||step!==4)return;
       revealed=true;
+      if(inverseTimer)clearTimeout(inverseTimer);
       $('rotCard').textContent='0605';
       $('rotCard').style.transform='rotate(0deg)';
       feedback('カードの裏から数字が浮かび上がった。');
@@ -426,12 +430,27 @@ function render(){
     }
     function checkBeta(e){
       if(step!==4||e.beta==null)return;
-      if(e.beta>=150||e.beta<=-150)reveal();
+      if(baselineBeta===null)baselineBeta=e.beta;
+      const absoluteBeta=Math.abs(e.beta);
+      const betaSignChanged=Math.sign(e.beta) !== Math.sign(baselineBeta);
+      if((absoluteBeta>=140 || absoluteBeta<=-140) && betaSignChanged){
+        if(!inverseTimer)inverseTimer=setTimeout(reveal,500);
+      }else if(inverseTimer){
+        clearTimeout(inverseTimer);
+        inverseTimer=null;
+      }
     }
     function checkGravity(e){
       if(step!==4||!e.accelerationIncludingGravity)return;
       const z=e.accelerationIncludingGravity.z;
-      if(z!=null&&z<-7)reveal();
+      if(z==null)return;
+      if(baselineZ===null)baselineZ=z;
+      if(z<-7&&baselineZ>-4){
+        if(!inverseTimer)inverseTimer=setTimeout(reveal,500);
+      }else if(inverseTimer){
+        clearTimeout(inverseTimer);
+        inverseTimer=null;
+      }
     }
     window.addEventListener('orientationchange',checkOrientation);
     window.addEventListener('deviceorientation',checkBeta);
