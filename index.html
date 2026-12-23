@@ -417,39 +417,8 @@ function render(){
       $('rotCard').textContent='0605';
       $('rotCard').style.transform='rotate(0deg)';
       feedback('カードの裏から数字が浮かび上がった。');
-      window.removeEventListener('orientationchange',checkOrientation);
-      window.removeEventListener('deviceorientation',sensor);
-      window.removeEventListener('devicemotion',gravitySensor);
-      if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.removeEventListener==='function'){
-        window.screen.orientation.removeEventListener('change',checkOrientation);
-      }
     }
-    function checkOrientation(){
-      const screenAngle=typeof window.orientation==='number'
-        ? window.orientation
-        : window.screen&&typeof window.screen.orientation?.angle==='number'
-          ? window.screen.orientation.angle
-          : 0;
-      if(screenAngle===180||screenAngle===-180)reveal();
-    }
-    function sensor(e){
-      if(step!==4)return;
-      const beta=e.beta!=null?e.beta:0;
-      if(Math.abs(beta)>=150&&Math.abs(beta)<=180){
-        reveal();
-      }
-    }
-    function gravitySensor(e){
-      if(step!==4||!e.accelerationIncludingGravity)return;
-      const z=e.accelerationIncludingGravity.z;
-      if(z!=null&&z<-7)reveal();
-    }
-    window.addEventListener('orientationchange',checkOrientation);
-    window.addEventListener('deviceorientation',sensor);
-    window.addEventListener('devicemotion',gravitySensor);
-    if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
-      window.screen.orientation.addEventListener('change',checkOrientation);
-    }
+    card.onclick=reveal;
     answerForm(s.placeholder,s.answer);
   }
 
