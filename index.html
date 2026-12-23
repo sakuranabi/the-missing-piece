@@ -219,6 +219,8 @@ function render(){
     scene.innerHTML='<span id="orb" class="orb">⭐</span><span class="target">🏮</span>';
     box.appendChild(scene);
     let baselineGamma=null,baselineBeta=null;
+    let baselineX=null,baselineY=null;
+    let received=false;
     function move(dx,dy){
       tiltX=Math.max(10,Math.min(90,tiltX+dx));
       tiltY=Math.max(10,Math.min(90,tiltY+dy));
@@ -226,20 +228,44 @@ function render(){
       $('orb').style.top=(tiltY-12)+'%';
       if(tiltX>72&&tiltY>72){
         window.removeEventListener('deviceorientation',sensor);
+        window.removeEventListener('devicemotion',motionSensor);
         done();
       }
     }
     function sensor(e){
       if(step!==1||e.gamma==null||e.beta==null)return;
+      received=true;
       if(baselineGamma===null){
         baselineGamma=e.gamma;
         baselineBeta=e.beta;
       }
-      const horizontal=e.gamma-baselineGamma;
-      const vertical=e.beta-baselineBeta;
-      move(Math.max(-4,Math.min(4,horizontal/3)),Math.max(-4,Math.min(4,vertical/3)));
+      const angle=window.screen&&window.screen.orientation?window.screen.orientation.angle:window.orientation||0;
+      let horizontal=e.gamma-baselineGamma;
+      let vertical=e.beta-baselineBeta;
+      if(angle===90||angle===-90){
+        const rotated=horizontal;
+        horizontal=vertical;
+        vertical=-rotated;
+      }else if(angle===180){
+        horizontal=-horizontal;
+        vertical=-vertical;
+      }
+      move(Math.max(-5,Math.min(5,horizontal/2)),Math.max(-5,Math.min(5,vertical/2)));
+    }
+    function motionSensor(e){
+      if(step!==1||!e.accelerationIncludingGravity)return;
+      const x=e.accelerationIncludingGravity.x;
+      const y=e.accelerationIncludingGravity.y;
+      if(x==null||y==null)return;
+      received=true;
+      if(baselineX===null){
+        baselineX=x;
+        baselineY=y;
+      }
+      move(Math.max(-4,Math.min(4,(x-baselineX)*0.8)),Math.max(-4,Math.min(4,(baselineY-y)*0.8)));
     }
     window.addEventListener('deviceorientation',sensor);
+    window.addEventListener('devicemotion',motionSensor);
   }
 
   else if(s.type==='code'){
@@ -535,6 +561,9 @@ $('start').onclick=async()=>{
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       await DeviceOrientationEvent.requestPermission();
+    }
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      await DeviceMotionEvent.requestPermission();
     }
   }catch{}
   step=0;
