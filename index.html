@@ -83,8 +83,8 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 
 今夜、プレゼントが見えない星座を守っている。
 10個の封印を解き、忘れられない一行を見つけて。</p>
-    <p class="muted">難易度：やや難しい｜目安：60〜75分｜進行状況は自動保存</p>
-    <button id="start">物語を開く →</button>
+    <p class="muted">難易度：やや難しい｜目安：60〜75分｜開始時に音と傾き操作の許可を求めます</p>
+    <button id="start">許可して物語を開く →</button>
   </div>
 </section>
 
@@ -149,6 +149,7 @@ const stages=[
 let step=Number(localStorage.getItem('yuga_xmas_step_v2')||-1);
 if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
+let sharedAudioContext=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
@@ -231,6 +232,7 @@ function render(){
       if(step!==1||e.gamma==null||e.beta==null)return;
       move(Math.max(-5,Math.min(5,e.gamma/8)),Math.max(-5,Math.min(5,(e.beta-35)/8)));
     }
+    window.addEventListener('deviceorientation',sensor);
     const cross=document.createElement('div');
     cross.className='cross';
     const cells=[['blank'],['↑',0,-12],['blank'],['←',-12,0],['●',0,0],['→',12,0],['blank'],['↓',0,12],['blank']];
@@ -303,7 +305,10 @@ function render(){
     play.onclick=()=>{
       const C=window.AudioContext||window.webkitAudioContext;
       if(!C){feedback('オルゴールの音を聞き取れない場合は、ヒントを確認してみよう。');return}
-      const ctx=new C();let t=ctx.currentTime+.12;
+      const ctx=sharedAudioContext&&sharedAudioContext.state!=='closed'?sharedAudioContext:new C();
+      sharedAudioContext=ctx;
+      if(ctx.state==='suspended')ctx.resume();
+      let t=ctx.currentTime+.12;
       [.18,.48,.18,.48].forEach((duration,i)=>{
         const o=ctx.createOscillator(),g=ctx.createGain();
         o.type='sine';o.frequency.value=[660,660,660,660][i];
@@ -315,6 +320,9 @@ function render(){
       });
     };
     box.appendChild(play);
+    if(sharedAudioContext&&sharedAudioContext.state==='running'){
+      setTimeout(()=>play.click(),250);
+    }
     answerForm(s.placeholder,s.answer);
   }
 
@@ -547,7 +555,28 @@ $('reset').onclick=()=>{
     step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
-$('start').onclick=()=>{step=0;localStorage.setItem('yuga_xmas_step_v2',step);render()};
+$('start').onclick=async()=>{
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){
+      sharedAudioContext=sharedAudioContext||new C();
+      await sharedAudioContext.resume();
+      const o=sharedAudioContext.createOscillator();
+      const g=sharedAudioContext.createGain();
+      g.gain.value=0.0001;
+      o.connect(g);g.connect(sharedAudioContext.destination);
+      o.start();o.stop(sharedAudioContext.currentTime+.01);
+    }
+  }catch{}
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      await DeviceOrientationEvent.requestPermission();
+    }
+  }catch{}
+  step=0;
+  localStorage.setItem('yuga_xmas_step_v2',step);
+  render();
+};
 render();
 })();
 </script>
