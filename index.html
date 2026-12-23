@@ -332,13 +332,13 @@ function render(){
     play.className='secondary';
     play.style.width='100%';
     play.style.marginTop='10px';
-    play.textContent='🔊 オルゴールを聴く';
-    play.onclick=()=>{
+    play.textContent='🔔 オルゴールを鳴らす';
+    play.onclick=async()=>{
       const C=window.AudioContext||window.webkitAudioContext;
       if(!C){feedback('オルゴールの音を聞き取れない場合は、ヒントを確認してみよう。');return}
       const ctx=sharedAudioContext&&sharedAudioContext.state!=='closed'?sharedAudioContext:new C();
       sharedAudioContext=ctx;
-      if(ctx.state==='suspended')ctx.resume();
+      if(ctx.state==='suspended')await ctx.resume();
       let t=ctx.currentTime+.12;
       [.18,.48,.18,.48].forEach((duration,i)=>{
         const o=ctx.createOscillator(),g=ctx.createGain();
