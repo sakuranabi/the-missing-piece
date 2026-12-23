@@ -218,19 +218,26 @@ function render(){
     scene.className='scene';
     scene.innerHTML='<span id="orb" class="orb">⭐</span><span class="target">🏮</span>';
     box.appendChild(scene);
+    let baselineGamma=null,baselineBeta=null;
     function move(dx,dy){
       tiltX=Math.max(10,Math.min(90,tiltX+dx));
       tiltY=Math.max(10,Math.min(90,tiltY+dy));
       $('orb').style.left=(tiltX-4)+'%';
       $('orb').style.top=(tiltY-12)+'%';
-      if(tiltX>76&&tiltY>78){
+      if(tiltX>72&&tiltY>72){
         window.removeEventListener('deviceorientation',sensor);
         done();
       }
     }
     function sensor(e){
       if(step!==1||e.gamma==null||e.beta==null)return;
-      move(Math.max(-5,Math.min(5,e.gamma/8)),Math.max(-5,Math.min(5,(e.beta-35)/8)));
+      if(baselineGamma===null){
+        baselineGamma=e.gamma;
+        baselineBeta=e.beta;
+      }
+      const horizontal=e.gamma-baselineGamma;
+      const vertical=e.beta-baselineBeta;
+      move(Math.max(-4,Math.min(4,horizontal/3)),Math.max(-4,Math.min(4,vertical/3)));
     }
     window.addEventListener('deviceorientation',sensor);
   }
