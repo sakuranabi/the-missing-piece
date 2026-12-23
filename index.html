@@ -47,7 +47,7 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 .grid-room button{position:relative;border-radius:10px;background:#252b50;font-size:24px}
 .grid-room button.found{background:#a99467}
 .stars{position:absolute;inset:0}
-.orb{position:absolute;left:36%;top:62%;font-size:42px;transition:.12s}
+.orb{position:absolute;left:36%;top:62%;font-size:42px;transition:.12s;touch-action:none;cursor:grab}
 .target{position:absolute;right:20px;bottom:20px;font-size:38px}
 .cross{display:grid;grid-template-columns:repeat(3,74px);justify-content:center;gap:7px;margin-top:12px}
 .cross button{height:74px;font-size:22px}
@@ -266,6 +266,30 @@ function render(){
     }
     window.addEventListener('deviceorientation',sensor);
     window.addEventListener('devicemotion',motionSensor);
+    scene.style.touchAction='none';
+    let dragging=false;
+    const orb=$('orb');
+    orb.onpointerdown=e=>{
+      dragging=true;
+      orb.setPointerCapture(e.pointerId);
+      orb.style.cursor='grabbing';
+    };
+    orb.onpointermove=e=>{
+      if(!dragging)return;
+      const rect=scene.getBoundingClientRect();
+      tiltX=Math.max(10,Math.min(90,(e.clientX-rect.left)/rect.width*100));
+      tiltY=Math.max(10,Math.min(90,(e.clientY-rect.top)/rect.height*100));
+      orb.style.left=(tiltX-4)+'%';
+      orb.style.top=(tiltY-12)+'%';
+      if(tiltX>72&&tiltY>72){
+        window.removeEventListener('deviceorientation',sensor);
+        window.removeEventListener('devicemotion',motionSensor);
+        dragging=false;
+        done();
+      }
+    };
+    orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
+    orb.onpointercancel=()=>{dragging=false;orb.style.cursor='grab'};
   }
 
   else if(s.type==='code'){
