@@ -150,9 +150,52 @@ let step=Number(localStorage.getItem('yuga_xmas_step_v2')||-1);
 if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
 let sharedAudioContext=null;
+let organUrl=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
+
+function createOrganUrl(){
+  if(organUrl)return organUrl;
+  const sampleRate=22050;
+  const sequence=[{d:.18,n:660},{d:.48,n:660},{d:.18,n:660},{d:.48,n:660}];
+  const gap=.22;
+  const total=Math.ceil((sequence.reduce((sum,x)=>sum+x.d,0)+gap*3)*sampleRate);
+  const buffer=new ArrayBuffer(44+total*2);
+  const view=new DataView(buffer);
+  function writeString(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}
+  writeString(0,'RIFF');
+  view.setUint32(4,36+total*2,true);
+  writeString(8,'WAVE');
+  writeString(12,'fmt ');
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true);
+  view.setUint16(34,16,true);
+  writeString(36,'data');
+  view.setUint32(40,total*2,true);
+  let position=0;
+  const dataView=view;
+  sequence.forEach((tone,index)=>{
+    const length=Math.ceil(tone.d*sampleRate);
+    for(let i=0;i<length;i++){
+      const t=i/sampleRate;
+      const envelope=Math.min(1,i/(sampleRate*.025),(length-i)/(sampleRate*.035));
+      const sample=(Math.sin(2*Math.PI*tone.n*t)*.42+Math.sin(2*Math.PI*tone.n*2*t)*.12)*envelope;
+      dataView.setInt16(44+position*2,Math.max(-1,Math.min(1,sample))*32767,true);
+      position++;
+    }
+    for(let i=0;i<Math.ceil(gap*sampleRate)&&position<total;i++){
+      dataView.setInt16(44+position*2,0,true);
+      position++;
+    }
+  });
+  organUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+  return organUrl;
+}
 
 function done(){
   if(navigator.vibrate)navigator.vibrate([50,30,80]);
@@ -334,6 +377,15 @@ function render(){
     play.style.marginTop='10px';
     play.textContent='🔔 オルゴールを鳴らす';
     play.onclick=async()=>{
+      feedback('オルゴールを再生中 ✦');
+      try{
+        const audio=new Audio(createOrganUrl());
+        audio.volume=.7;
+        await audio.play();
+        return;
+      }catch{
+        feedback('オルゴールを再生中 ✦');
+      }
       const C=window.AudioContext||window.webkitAudioContext;
       if(!C){feedback('オルゴールの音を聞き取れない場合は、ヒントを確認してみよう。');return}
       const ctx=sharedAudioContext&&sharedAudioContext.state!=='closed'?sharedAudioContext:new C();
