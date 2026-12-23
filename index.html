@@ -352,23 +352,6 @@ function render(){
     }
     window.addEventListener('orientationchange',checkOrientation);
     window.addEventListener('deviceorientation',sensor);
-    const rotate=document.createElement('button');
-    rotate.className='secondary';
-    rotate.style.width='100%';
-    rotate.textContent='上下のセンサーを有効にする';
-    rotate.onclick=async()=>{
-      try{
-        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-          const permission=await DeviceOrientationEvent.requestPermission();
-          if(permission==='granted')window.addEventListener('deviceorientation',sensor);
-          else feedback('上下センサーを利用できませんでした。端末の向きと画面設定を確認してください。');
-        }else{
-          window.addEventListener('deviceorientation',sensor);
-          feedback('端末を上下逆さまにしてカードを見てみよう。');
-        }
-      }catch{}
-    };
-    box.appendChild(rotate);
     answerForm(s.placeholder,s.answer);
   }
 
