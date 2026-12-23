@@ -418,7 +418,27 @@ function render(){
       $('rotCard').style.transform='rotate(0deg)';
       feedback('カードの裏から数字が浮かび上がった。');
     }
-    card.onclick=reveal;
+    function checkOrientation(){
+      let angle=0;
+      if(typeof window.orientation==='number')angle=window.orientation;
+      else if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.angle==='number')angle=window.screen.orientation.angle;
+      if(Math.abs(angle)===180)reveal();
+    }
+    function checkBeta(e){
+      if(step!==4||e.beta==null)return;
+      if(e.beta>=150||e.beta<=-150)reveal();
+    }
+    function checkGravity(e){
+      if(step!==4||!e.accelerationIncludingGravity)return;
+      const z=e.accelerationIncludingGravity.z;
+      if(z!=null&&z<-7)reveal();
+    }
+    window.addEventListener('orientationchange',checkOrientation);
+    window.addEventListener('deviceorientation',checkBeta);
+    window.addEventListener('devicemotion',checkGravity);
+    if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
+      window.screen.orientation.addEventListener('change',checkOrientation);
+    }
     answerForm(s.placeholder,s.answer);
   }
 
