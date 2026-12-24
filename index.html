@@ -245,7 +245,7 @@ function render(){
     if(index>step)return;
     const nav=document.createElement('button');
     nav.className=index===step?'secondary':'secondary';
-    nav.innerHTML='☀︎<br>'+String(index+1).padStart(2,'0');
+    nav.textContent=String(index+1).padStart(2,'0');
     nav.title=stage.title;
     nav.onclick=()=>{
       step=index;
@@ -644,11 +644,11 @@ function render(){
 $('hint').onclick=()=>{
   const hints=stages[step].hint;
   $('hintText').classList.remove('hidden');
-  if(step===5){
-    hintIndex=Math.min(hintIndex+1,hints.length);
+  hintIndex=Math.min(hintIndex+1,hints.length);
+  if(step===5||hints.some(h=>/<[a-z]/i.test(h))){
     $('hintText').innerHTML=hints.slice(0,hintIndex).join('<br><br>');
   }else{
-    $('hintText').textContent=hints[Math.min(hintIndex++,hints.length-1)];
+    $('hintText').textContent=hints.slice(0,hintIndex).join('\n\n');
   }
 };
 $('notes').onclick=()=>{
