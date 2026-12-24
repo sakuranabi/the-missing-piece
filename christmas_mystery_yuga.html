@@ -245,7 +245,7 @@ function render(){
     if(index>step)return;
     const nav=document.createElement('button');
     nav.className=index===step?'secondary':'secondary';
-    nav.textContent=String(index+1).padStart(2,'0');
+    nav.innerHTML='☀︎<br>'+String(index+1).padStart(2,'0');
     nav.title=stage.title;
     nav.onclick=()=>{
       step=index;
