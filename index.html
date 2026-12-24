@@ -28,6 +28,8 @@ h2{margin:9px 0 17px;font-family:Georgia,"Times New Roman",serif;font-size:29px}
 .story{white-space:pre-line;line-height:1.85;color:#e7e5f5}
 .muted{color:var(--muted);font-size:13px;line-height:1.7}
 .actions,.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.stage-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0 14px}
+.stage-nav button{padding:9px 4px;font-size:12px}
 button,input{font:inherit}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{border:0;border-radius:13px;padding:13px 15px;color:#2a1d12;background:var(--gold);font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 12px #0002}
@@ -97,11 +99,13 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
   <div class="eyebrow" id="label"></div>
   <h2 id="title"></h2>
   <div class="card">
+    <div class="stage-nav" id="stageNav" aria-label="ステージ一覧"></div>
     <div class="story" id="story"></div>
     <div id="stageContent"></div>
     <div class="message" id="feedback" aria-live="polite"></div>
     <div class="actions">
       <button class="secondary" id="hint">ヒント</button>
+      <button class="secondary" id="hintHistory">ヒント履歴</button>
       <button class="secondary" id="notes">星図ノート</button>
       <button class="secondary" id="reset">最初から</button>
     </div>
@@ -236,6 +240,21 @@ function render(){
   if(step>=10){show('ending');$('counter').textContent='COMPLETE';$('bar').style.width='100%';return}
   show('game');
   const s=stages[step];
+  const stageNav=$('stageNav');
+  stageNav.innerHTML='';
+  stages.forEach((stage,index)=>{
+    if(index>step)return;
+    const nav=document.createElement('button');
+    nav.className=index===step?'secondary':'secondary';
+    nav.textContent=String(index+1).padStart(2,'0');
+    nav.title=stage.title;
+    nav.onclick=()=>{
+      step=index;
+      localStorage.setItem('yuga_xmas_step_v2',step);
+      render();
+    };
+    stageNav.appendChild(nav);
+  });
   $('counter').textContent=`SEAL ${String(step+1).padStart(2,'0')} / 10`;
   $('bar').style.width=(step*10)+'%';
   $('label').textContent=s.label;
@@ -633,6 +652,18 @@ $('notes').onclick=()=>{
   $('notesText').classList.toggle('hidden');
   $('notesText').innerHTML='<strong>集めた星の欠片</strong><br>'+
     (step===0?'まだ欠片はない。':stages.slice(0,step).map((s,i)=>`${i+1}. ${s.evidence}`).join('<br>'));
+};
+$('hintHistory').onclick=()=>{
+  $('hintText').classList.remove('hidden');
+  let html='';
+  stages.forEach((stage,index)=>{
+    html+='<strong>STAGE '+String(index+1).padStart(2,'0')+'｜'+stage.title+'</strong><br>';
+    html+=stage.hint.map(hint=>{
+      return hint.replace(/\n/g,'<br>');
+    }).join('<br><br>');
+    html+='<br><br>';
+  });
+  $('hintText').innerHTML=html;
 };
 $('reset').onclick=()=>{
   if(confirm('星図の進行状況を消して最初から始めますか？')){
