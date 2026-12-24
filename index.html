@@ -371,7 +371,24 @@ function render(){
       $('rotCard').style.transform='rotate(0deg)';
       feedback('カードの裏から数字が浮かび上がった。');
     }
-    card.onclick=reveal;
+    let lastAngle=typeof window.orientation==='number'
+      ? window.orientation
+      : window.screen&&typeof window.screen.orientation?.angle==='number'
+        ? window.screen.orientation.angle
+        : 0;
+    function checkUpsideDown(){
+      let angle=typeof window.orientation==='number'
+        ? window.orientation
+        : window.screen&&typeof window.screen.orientation?.angle==='number'
+          ? window.screen.orientation.angle
+          : 0;
+      if(Math.abs(angle)===180&&angle!==lastAngle)reveal();
+      lastAngle=angle;
+    }
+    window.addEventListener('orientationchange',checkUpsideDown);
+    if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
+      window.screen.orientation.addEventListener('change',checkUpsideDown);
+    }
     answerForm(s.placeholder,s.answer);
   }
 
