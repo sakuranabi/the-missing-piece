@@ -430,27 +430,14 @@ function render(){
     }
     function checkBeta(e){
       if(step!==4||e.beta==null)return;
-      if(baselineBeta===null)baselineBeta=e.beta;
-      const absoluteBeta=Math.abs(e.beta);
-      const betaSignChanged=Math.sign(e.beta) !== Math.sign(baselineBeta);
-      if((absoluteBeta>=140 || absoluteBeta<=-140) && betaSignChanged){
-        if(!inverseTimer)inverseTimer=setTimeout(reveal,500);
-      }else if(inverseTimer){
-        clearTimeout(inverseTimer);
-        inverseTimer=null;
-      }
+      const beta=e.beta;
+      if((beta>=140&&beta<=180)||(beta<=-140&&beta>=-180))reveal();
     }
     function checkGravity(e){
       if(step!==4||!e.accelerationIncludingGravity)return;
       const z=e.accelerationIncludingGravity.z;
       if(z==null)return;
-      if(baselineZ===null)baselineZ=z;
-      if(z<-7&&baselineZ>-4){
-        if(!inverseTimer)inverseTimer=setTimeout(reveal,500);
-      }else if(inverseTimer){
-        clearTimeout(inverseTimer);
-        inverseTimer=null;
-      }
+      if(z<-7)reveal();
     }
     window.addEventListener('orientationchange',checkOrientation);
     window.addEventListener('deviceorientation',checkBeta);
