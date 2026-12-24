@@ -647,12 +647,12 @@ $('reset').onclick=()=>{
     step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
-$('start').onclick=async()=>{
+$('start').onclick=()=>{
   try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
       sharedAudioContext=sharedAudioContext||new C();
-      await sharedAudioContext.resume();
+      sharedAudioContext.resume().catch(()=>{});
       const o=sharedAudioContext.createOscillator();
       const g=sharedAudioContext.createGain();
       g.gain.value=0.0001;
@@ -660,14 +660,16 @@ $('start').onclick=async()=>{
       o.start();o.stop(sharedAudioContext.currentTime+.01);
     }
   }catch{}
-  try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      await DeviceOrientationEvent.requestPermission();
-    }
-    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-      await DeviceMotionEvent.requestPermission();
-    }
-  }catch{}
+  Promise.resolve().then(async()=>{
+    try{
+      if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+        await DeviceOrientationEvent.requestPermission();
+      }
+      if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+        await DeviceMotionEvent.requestPermission();
+      }
+    }catch{}
+  });
   step=0;
   localStorage.setItem('yuga_xmas_step_v2',step);
   render();
