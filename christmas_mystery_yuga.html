@@ -72,6 +72,11 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 .lock button{width:61px;height:61px;font-size:25px}
 .lock-display{height:72px;display:grid;place-items:center;font-size:33px;letter-spacing:.18em}
 .final-stars{display:flex;justify-content:center;gap:14px;margin:15px 0;font-size:31px}
+.gift-opening{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:30px;background:rgba(8,27,25,.94);text-align:center;animation:giftFade 3.8s forwards}
+.gift-opening .gift-icon{font-size:86px;filter:drop-shadow(0 12px 20px #0008);animation:giftPop 1.1s ease-in-out infinite alternate}
+.gift-opening p{margin:18px 0 0;color:#fff5d9;font-family:Georgia,serif;font-size:24px}
+@keyframes giftPop{from{transform:scale(.92) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
+@keyframes giftFade{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
 .closing{text-align:center}
 .closing p{line-height:1.9}
 .footer{text-align:center;margin-top:22px;color:#777d9d;font-size:11px;letter-spacing:.08em}
@@ -716,6 +721,11 @@ $('reset').onclick=()=>{
 $('start').onclick=()=>{
   playOpeningFanfare();
   startBackgroundTrack();
+  const gift=document.createElement('div');
+  gift.className='gift-opening';
+  gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました</p></div>';
+  document.body.appendChild(gift);
+  setTimeout(()=>gift.remove(),3900);
   try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
