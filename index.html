@@ -187,7 +187,6 @@ if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
 let sharedAudioContext=null;
 let organUrl=null;
-let backgroundTrack=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
@@ -216,25 +215,6 @@ function playOpeningFanfare(){
       t+=.34;
     });
   }catch{}
-}
-
-function startBackgroundTrack(){
-  if(!backgroundTrack){
-    backgroundTrack=new Audio('./２.mp3');
-    backgroundTrack.preload='auto';
-    backgroundTrack.loop=true;
-  }
-  backgroundTrack.volume=.08;
-  backgroundTrack.play().catch(()=>{});
-  setTimeout(()=>{
-    if(backgroundTrack)backgroundTrack.volume=.08;
-  },800);
-}
-
-function stopBackgroundTrack(){
-  if(!backgroundTrack)return;
-  backgroundTrack.pause();
-  backgroundTrack.currentTime=0;
 }
 
 function createOrganUrl(){
@@ -735,12 +715,10 @@ $('notes').onclick=()=>{
 };
 $('reset').onclick=()=>{
   if(confirm('星図の進行状況を消して最初から始めますか？')){
-    stopBackgroundTrack();
-    step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
+      step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
 $('backToStart').onclick=()=>{
-  if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
   localStorage.removeItem('yuga_xmas_step_v2');
   step=-1;
   show('intro');
@@ -750,7 +728,6 @@ $('backToStart').onclick=()=>{
 };
 $('start').onclick=()=>{
   playOpeningFanfare();
-  startBackgroundTrack();
   const gift=document.createElement('div');
   gift.className='gift-opening';
   gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました</p></div>';
