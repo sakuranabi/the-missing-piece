@@ -41,6 +41,9 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 .scene{position:relative;min-height:190px;margin:16px 0;border:1px solid #3d4369;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 100%,#242c58,#10142d)}
 .message{min-height:28px;margin-top:12px;color:#edcf96;line-height:1.65}
 .note{margin-top:12px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:8px;background:#0d1028;line-height:1.8}
+.hint-history{display:flex;flex-direction:column;gap:10px}
+.hint-history-item{padding-bottom:10px;border-bottom:1px solid #556079}
+.hint-history-item:last-child{padding-bottom:0;border-bottom:0}
 .hidden{display:none!important}
 .big{font-size:54px;text-align:center}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -645,11 +648,14 @@ $('hint').onclick=()=>{
   const hints=stages[step].hint;
   $('hintText').classList.remove('hidden');
   hintIndex=Math.min(hintIndex+1,hints.length);
-  if(step===5||hints.some(h=>/<[a-z]/i.test(h))){
-    $('hintText').innerHTML=hints.slice(0,hintIndex).join('<br><br>');
-  }else{
-    $('hintText').textContent=hints.slice(0,hintIndex).join('\n\n');
-  }
+  let html='<div class="hint-history">';
+  hints.slice(0,hintIndex).forEach((hint,index)=>{
+    const level=String(index+1);
+    const content=hint.replace(/\n/g,'<br>');
+    html+='<div class="hint-history-item"><strong>ヒント'+level+'</strong><br>'+content+'</div>';
+  });
+  html+='</div>';
+  $('hintText').innerHTML=html;
 };
 $('notes').onclick=()=>{
   $('notesText').classList.toggle('hidden');
