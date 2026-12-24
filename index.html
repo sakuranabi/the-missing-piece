@@ -361,55 +361,14 @@ function render(){
     card.innerHTML='<div id="rotCard" class="rotate-card">????</div>';
     box.appendChild(card);
     let revealed=false;
-    let baselineBeta=null;
-    let baselineZ=null;
-    let inverseTimer=null;
     function reveal(){
       if(revealed||step!==4)return;
       revealed=true;
-      if(inverseTimer)clearTimeout(inverseTimer);
       $('rotCard').textContent='0605';
       $('rotCard').style.transform='rotate(0deg)';
       feedback('カードの裏から数字が浮かび上がった。');
     }
-    function checkOrientation(){
-      let angle=0;
-      if(typeof window.orientation==='number')angle=window.orientation;
-      else if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.angle==='number')angle=window.screen.orientation.angle;
-      if(Math.abs(angle)===180)reveal();
-    }
-    function checkBeta(e){
-      if(step!==4||e.beta==null)return;
-      const beta=e.beta;
-      if(baselineBeta===null)baselineBeta=beta;
-      const difference=Math.abs(beta-baselineBeta);
-      if(difference>100)reveal();
-      if((beta>=140&&beta<=180)||(beta<=-140&&beta>=-180))reveal();
-    }
-    function checkGravity(e){
-      if(step!==4||!e.accelerationIncludingGravity)return;
-      const z=e.accelerationIncludingGravity.z;
-      if(z==null)return;
-      if(z<-7)reveal();
-    }
-    window.addEventListener('orientationchange',checkOrientation);
-    window.addEventListener('deviceorientation',checkBeta);
-    window.addEventListener('devicemotion',checkGravity);
-    if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
-      window.screen.orientation.addEventListener('change',checkOrientation);
-    }
-    (async()=>{
-      try{
-        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-          await DeviceOrientationEvent.requestPermission();
-        }
-        if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-          await DeviceMotionEvent.requestPermission();
-        }
-      }catch{}
-      window.addEventListener('deviceorientation',checkBeta);
-      window.addEventListener('devicemotion',checkGravity);
-    })();
+    card.onclick=reveal;
     answerForm(s.placeholder,s.answer);
   }
 
