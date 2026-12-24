@@ -389,7 +389,6 @@ function render(){
     if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
       window.screen.orientation.addEventListener('change',checkUpsideDown);
     }
-    card.onpointercancel=()=>{gestureStartY=null};
     answerForm(s.placeholder,s.answer);
   }
 
