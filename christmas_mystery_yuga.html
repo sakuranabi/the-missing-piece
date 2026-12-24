@@ -771,11 +771,19 @@ $('backToStart').onclick=()=>{
   window.scrollTo({top:0,behavior:'smooth'});
 };
 $('start').onclick=()=>{
+  step=0;
+  saveProgress();
+  render();
   playOpeningFanfare();
-  startBackgroundTrack();
+  try{
+    startBackgroundTrack();
+  }catch(error){
+    console.warn('Could not start background audio.',error);
+  }
   const gift=document.createElement('div');
   gift.className='gift-opening';
-  gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました</p></div>';
+  gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました<br><small>タップして続きを見る</small></p></div>';
+  gift.addEventListener('click',()=>gift.remove(),{once:true});
   document.body.appendChild(gift);
   setTimeout(()=>gift.remove(),3900);
   try{
@@ -800,9 +808,6 @@ $('start').onclick=()=>{
       }
     }catch{}
   });
-  step=0;
-  saveProgress();
-  render();
 };
 render();
 })();
