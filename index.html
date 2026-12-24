@@ -389,19 +389,17 @@ function render(){
     if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
       window.screen.orientation.addEventListener('change',checkUpsideDown);
     }
-    let gestureStartY=null;
-    card.style.touchAction='none';
-    card.onpointerdown=e=>{
-      gestureStartY=e.clientY;
-      card.setPointerCapture(e.pointerId);
-    };
-    card.onpointerup=e=>{
-      if(gestureStartY===null)return;
-      const distance=e.clientY-gestureStartY;
-      if(Math.abs(distance)>=80)reveal();
-      gestureStartY=null;
-    };
-    card.onpointercancel=()=>{gestureStartY=null};
+    let baselineBeta=null;
+    function checkBeta(e){
+      if(step!==4||e.beta==null)return;
+      if(baselineBeta===null){
+        baselineBeta=e.beta;
+        return;
+      }
+      const difference=Math.abs(e.beta-baselineBeta);
+      if(difference>100)reveal();
+    }
+    window.addEventListener('deviceorientation',checkBeta);
     answerForm(s.placeholder,s.answer);
   }
 
