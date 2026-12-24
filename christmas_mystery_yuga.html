@@ -377,15 +377,6 @@ function render(){
         done();
       }
     };
-    $('backToStart').onclick=()=>{
-      if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
-      localStorage.removeItem('yuga_xmas_step_v2');
-      step=-1;
-      show('intro');
-      $('counter').textContent='PROLOGUE';
-      $('bar').style.width='0%';
-      window.scrollTo({top:0,behavior:'smooth'});
-    };
     orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
     orb.onpointercancel=()=>{dragging=false;orb.style.cursor='grab'};
   }
@@ -746,6 +737,15 @@ $('reset').onclick=()=>{
     stopBackgroundTrack();
     step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
+};
+$('backToStart').onclick=()=>{
+  if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
+  localStorage.removeItem('yuga_xmas_step_v2');
+  step=-1;
+  show('intro');
+  $('counter').textContent='PROLOGUE';
+  $('bar').style.width='0%';
+  window.scrollTo({top:0,behavior:'smooth'});
 };
 $('start').onclick=()=>{
   playOpeningFanfare();
