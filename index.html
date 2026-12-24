@@ -162,9 +162,56 @@ if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
 let sharedAudioContext=null;
 let organUrl=null;
+let backgroundTrack=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
+
+function playOpeningFanfare(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  try{
+    sharedAudioContext=sharedAudioContext||new C();
+    if(sharedAudioContext.state==='suspended')sharedAudioContext.resume();
+    const notes=[523.25,659.25,783.99,1046.5];
+    let t=sharedAudioContext.currentTime+.08;
+    notes.forEach((frequency,index)=>{
+      const oscillator=sharedAudioContext.createOscillator();
+      const gain=sharedAudioContext.createGain();
+      oscillator.type='triangle';
+      oscillator.frequency.value=frequency;
+      oscillator.connect(gain);
+      gain.connect(sharedAudioContext.destination);
+      gain.gain.setValueAtTime(.001,t);
+      gain.gain.linearRampToValueAtTime(.10,t+.025);
+      gain.gain.setValueAtTime(.10,t+.22);
+      gain.gain.linearRampToValueAtTime(.001,t+.38);
+      oscillator.start(t);
+      oscillator.stop(t+.40);
+      t+=.34;
+    });
+  }catch{}
+}
+
+function startBackgroundTrack(){
+  if(!backgroundTrack){
+    backgroundTrack=new Audio('２.mp3');
+    backgroundTrack.loop=true;
+  }
+  backgroundTrack.volume=0;
+  backgroundTrack.play().catch(()=>{});
+  setTimeout(()=>{
+    if(backgroundTrack){
+      backgroundTrack.volume=.08;
+    }
+  },3600);
+}
+
+function stopBackgroundTrack(){
+  if(!backgroundTrack)return;
+  backgroundTrack.pause();
+  backgroundTrack.currentTime=0;
+}
 
 function createOrganUrl(){
   if(organUrl)return organUrl;
@@ -664,10 +711,13 @@ $('notes').onclick=()=>{
 };
 $('reset').onclick=()=>{
   if(confirm('星図の進行状況を消して最初から始めますか？')){
+    stopBackgroundTrack();
     step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
 $('start').onclick=()=>{
+  playOpeningFanfare();
+  startBackgroundTrack();
   try{
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){
