@@ -203,10 +203,10 @@ function startBackgroundTrack(){
     backgroundTrack=new Audio('２.mp3');
     backgroundTrack.loop=true;
   }
-  backgroundTrack.volume=.06;
+  backgroundTrack.volume=.02;
   backgroundTrack.play().catch(()=>{});
   setTimeout(()=>{
-    if(backgroundTrack)backgroundTrack.volume=.06;
+    if(backgroundTrack)backgroundTrack.volume=.02;
   },800);
 }
 
