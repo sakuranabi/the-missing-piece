@@ -105,7 +105,6 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
     <div class="message" id="feedback" aria-live="polite"></div>
     <div class="actions">
       <button class="secondary" id="hint">ヒント</button>
-      <button class="secondary" id="hintHistory">ヒント履歴</button>
       <button class="secondary" id="notes">星図ノート</button>
       <button class="secondary" id="reset">最初から</button>
     </div>
@@ -652,18 +651,6 @@ $('notes').onclick=()=>{
   $('notesText').classList.toggle('hidden');
   $('notesText').innerHTML='<strong>集めた星の欠片</strong><br>'+
     (step===0?'まだ欠片はない。':stages.slice(0,step).map((s,i)=>`${i+1}. ${s.evidence}`).join('<br>'));
-};
-$('hintHistory').onclick=()=>{
-  $('hintText').classList.remove('hidden');
-  let html='';
-  stages.forEach((stage,index)=>{
-    html+='<strong>STAGE '+String(index+1).padStart(2,'0')+'｜'+stage.title+'</strong><br>';
-    html+=stage.hint.map(hint=>{
-      return hint.replace(/\n/g,'<br>');
-    }).join('<br><br>');
-    html+='<br><br>';
-  });
-  $('hintText').innerHTML=html;
 };
 $('reset').onclick=()=>{
   if(confirm('星図の進行状況を消して最初から始めますか？')){
