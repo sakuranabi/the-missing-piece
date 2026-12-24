@@ -198,10 +198,10 @@ function startBackgroundTrack(){
     backgroundTrack=new Audio('２.mp3');
     backgroundTrack.loop=true;
   }
-  backgroundTrack.volume=.18;
+  backgroundTrack.volume=.06;
   backgroundTrack.play().catch(()=>{});
   setTimeout(()=>{
-    if(backgroundTrack)backgroundTrack.volume=.18;
+    if(backgroundTrack)backgroundTrack.volume=.06;
   },800);
 }
 
