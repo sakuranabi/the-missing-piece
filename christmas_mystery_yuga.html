@@ -169,6 +169,7 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
+const progressKey='yuga_xmas_step_v2';
 const stages=[
 {title:'謎の通知',label:'01 / LOST SIGNAL',story:'画面の封筒から青い光が漏れている。\n「急ぐ人には見えない。星を待つ人だけが次を読む。」\n封筒に隠された反応を見つけよう。',hint:['タップではなく、長押し。','指を離さず、封筒が解錠するまで待つ。'],evidence:'北の欠片：星は待つ人を見つける',type:'hold'},
 {title:'星の行方',label:'02 / CELESTIAL MAP',story:'夜空の星図は、右下の灯台へ向かっている。\n星を指で動かして導こう。',hint:['星をつかんで、右下の灯台へドラッグする。','灯台の近くまで星を動かす。'],evidence:'東南の欠片：灯台は知らない光を指す',type:'tilt'},
@@ -182,7 +183,29 @@ const stages=[
 {title:'クリスマスの真実',label:'10 / FINAL SEAL',story:'これまでに登場した数字を振り返れ。\n\nすべての数字が、ただの暗号とは限らない。\n2つの数字は、それぞれの始まりを示している。\n\nでは、3つ目の数字には、どんな記憶が隠されている？\n\n最も近い出来事を選べ。',hint:['2つは、それぞれの人生が始まった日。では、残る1つは？','💌 ヒント3\n\nその日、ほんの小さな行動が、今につながる物語のきっかけになった。'],evidence:'プレゼント：A PLACE BETWEEN STARS',type:'choices'}
 ];
 
-let step=Number(localStorage.getItem('yuga_xmas_step_v2')||-1);
+function loadProgress(){
+  try{
+    return Number(localStorage.getItem(progressKey)||-1);
+  }catch(error){
+    console.warn('Could not load saved game progress; starting a new game.',error);
+    return -1;
+  }
+}
+function saveProgress(){
+  try{
+    localStorage.setItem(progressKey,step);
+  }catch(error){
+    console.warn('Could not save game progress; it will not persist after reload.',error);
+  }
+}
+function clearProgress(){
+  try{
+    localStorage.removeItem(progressKey);
+  }catch(error){
+    console.warn('Could not clear saved game progress.',error);
+  }
+}
+let step=loadProgress();
 if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
 let sharedAudioContext=null;
@@ -286,7 +309,7 @@ function done(){
   next.style.marginTop='12px';
   next.onclick=()=>{
     step++;
-    localStorage.setItem('yuga_xmas_step_v2',step);
+    saveProgress();
     render();
   };
   $('stageContent').appendChild(next);
@@ -322,7 +345,7 @@ function render(){
     nav.title=stage.title;
     nav.onclick=()=>{
       step=index;
-      localStorage.setItem('yuga_xmas_step_v2',step);
+      saveProgress();
       render();
     };
     stageNav.appendChild(nav);
@@ -735,12 +758,12 @@ $('notes').onclick=()=>{
 $('reset').onclick=()=>{
   if(confirm('星図の進行状況を消して最初から始めますか？')){
     stopBackgroundTrack();
-    step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
+    step=-1;clearProgress();render();
   }
 };
 $('backToStart').onclick=()=>{
   if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
-  localStorage.removeItem('yuga_xmas_step_v2');
+  clearProgress();
   step=-1;
   show('intro');
   $('counter').textContent='PROLOGUE';
@@ -778,7 +801,7 @@ $('start').onclick=()=>{
     }catch{}
   });
   step=0;
-  localStorage.setItem('yuga_xmas_step_v2',step);
+  saveProgress();
   render();
 };
 render();
