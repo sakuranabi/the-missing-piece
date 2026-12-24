@@ -381,7 +381,9 @@ function render(){
       if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
       localStorage.removeItem('yuga_xmas_step_v2');
       step=-1;
-      render();
+      show('intro');
+      $('counter').textContent='PROLOGUE';
+      $('bar').style.width='0%';
       window.scrollTo({top:0,behavior:'smooth'});
     };
     orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
