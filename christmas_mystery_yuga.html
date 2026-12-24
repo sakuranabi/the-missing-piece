@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d21">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>A Place Between Stars — 星の間の物語</title>
 <style>
 :root{--ink:#fffaf1;--muted:#d5cfbe;--gold:#f1ce86;--cyan:#91c9d8;--night:#081b19;--panel:#152c24}
@@ -26,6 +29,7 @@ h2{margin:9px 0 17px;font-family:Georgia,"Times New Roman",serif;font-size:29px}
 .muted{color:var(--muted);font-size:13px;line-height:1.7}
 .actions,.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 button,input{font:inherit}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{border:0;border-radius:13px;padding:13px 15px;color:#2a1d12;background:var(--gold);font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 12px #0002}
 button.secondary{color:#fffaf0;background:#24583f;border:1px solid #718b67}
 button:disabled{opacity:.5;cursor:default}
@@ -47,7 +51,7 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 .grid-room button{position:relative;border-radius:10px;background:#252b50;font-size:24px}
 .grid-room button.found{background:#a99467}
 .stars{position:absolute;inset:0}
-.orb{position:absolute;left:36%;top:62%;font-size:42px;transition:.12s}
+.orb{position:absolute;left:36%;top:62%;font-size:42px;transition:.12s;touch-action:none;cursor:grab}
 .target{position:absolute;right:20px;bottom:20px;font-size:38px}
 .cross{display:grid;grid-template-columns:repeat(3,74px);justify-content:center;gap:7px;margin-top:12px}
 .cross button{height:74px;font-size:22px}
@@ -136,12 +140,12 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
 const $=id=>document.getElementById(id);
 const stages=[
 {title:'謎の通知',label:'01 / LOST SIGNAL',story:'画面の封筒から青い光が漏れている。\n「急ぐ人には見えない。星を待つ人だけが次を読む。」\n封筒に隠された反応を見つけよう。',hint:['タップではなく、長押し。','指を離さず、封筒が解錠するまで待つ。'],evidence:'北の欠片：星は待つ人を見つける',type:'hold'},
-{title:'星の行方',label:'02 / CELESTIAL MAP',story:'夜空の星図は、右下の灯台へ向かっている。\n星を動かし、灯台のそばまで導こう。',hint:['スマホを傾けるか、矢印を使って星を動かす。','右へ進んでから下へ進む。スマホセンサーは許可が必要。'],evidence:'東南の欠片：灯台は知らない光を指す',type:'tilt'},
+{title:'星の行方',label:'02 / CELESTIAL MAP',story:'夜空の星図は、右下の灯台へ向かっている。\n星を指で動かして導こう。',hint:['星をつかんで、右下の灯台へドラッグする。','灯台の近くまで星を動かす。'],evidence:'東南の欠片：灯台は知らない光を指す',type:'tilt'},
 {title:'暗号の手紙',label:'03 / THREE LAYERS',story:'封筒の裏には暗号と、古いアルファベット表がある。\n\n「MXGR」\n\n暗号の文字は、本当の文字より3つ先にずらして書かれている。\nそれぞれを元の位置へ戻し、隠された英語を読む。',hint:['Aから順に数え直し、暗号の文字より3つ前の文字を探す。','M→J、X→U、G→D、R→O。答えは JUDO。'],evidence:'JUDOの欠片',type:'code',answer:'JUDO',placeholder:'英字を入力'},
 {title:'真夜中の音',label:'04 / THE FOUR CHIME',story:'オルゴールは短い音と長い音を4回鳴らす。\n規則を聞き取り、4桁の番号を組み立てよう。',hint:['短い音＝1、長い音＝2。再生ボタンで実際の長さを聞く。','短・長・短・長なら 1212。'],evidence:'時の欠片：夜は4つの音で重なる',type:'sound',answer:'1212',placeholder:'4桁の数字'},
-{title:'逆さまの世界',label:'05 / UPSIDE DOWN',story:'カードには裏側からしか読めない手順が刻まれている。\n数字を見つけたら入力する。',hint:['スマホを180度回すか、回転ボタンでカードをひっくり返す。','表示された4桁が答え。'],evidence:'鏡の欠片：0605',type:'rotate',answer:'0605',placeholder:'4桁の数字'},
-{title:'消えた証拠',label:'06 / ROOM 0605',story:'部屋の中には星図と、誰かが残した探索メモがある。\nメモを読んで、隠された場所を順番に調べよう。\n3つの証拠を見つければ、引き出しが開く。',hint:['メモに並ぶ場所を、画面上の位置と照らし合わせる。','左上の窓 → 中央の机 → 右下の本棚。'],evidence:'記憶の欠片：窓・机・本棚',type:'room'},
-{title:'止まった時計',label:'07 / TWO SKIES',story:'スイスの時計は07:30を指している。\n別の空の時刻を求めるには、日本との時差を使おう。\n24時間表記の4桁で入力する。',hint:['日本の時計はスイスより何時間進んでいるか確認する。','君のいる場所から時計を解き明かそう。答えは2330。'],evidence:'時計の欠片：2330',type:'code',answer:'2330',placeholder:'例：0930'},
+{title:'逆さまの世界',label:'05 / UPSIDE DOWN',story:'カードには裏側からしか読めない手順が刻まれている。\n隠された数字を見つけて入力しよう。',hint:['カードではなく、端末そのものの天地を逆にしてみる。','上下を反転した向きでカードが正しく見えるか試してみる。'],evidence:'鏡の欠片：0605',type:'rotate',answer:'0605',placeholder:'4桁の数字'},
+{title:'消えた証拠',label:'06 / ROOM 0606',story:'',hint:['<b>記録 A</b><br>ここでは、時間が消える。<br>何かを生み出すたび、誰かが笑顔になる。<br><br><b>記録 B</b><br>ここでは、距離が消える。<br>数千キロ先の声を聞きながら、いつも同じ場所に向かっている。<br><br><b>記録 C</b><br>ここでは、もう一人の自分に出会う。<br>ただし、相手は決して先に動かない。','<b>💡 ヒント②</b><br><br>① 君が料理人として腕を振るう場所。<br><br>② 遠く離れた誰かと電話するとき、いつも目の前にあるもの。<br><br>③ 君が動けば、相手も動く。君が笑えば、相手も笑う。'],evidence:'記憶の欠片：キッチン・机・鏡',type:'room'},
+{title:'止まった時計',label:'07 / TWO SKIES',story:'ここにある時計は、時を止めている。\n遠く離れた君のいる場所では、07時30分を迎えているらしい。\n同じ瞬間、こちらの時計は何時を指しているだろう？\nふたつの場所に流れる時間の違いを解き明かそう。\n\n答えは24時間表記の4桁で入力せよ。',hint:['日本とスイス。同じ瞬間でも、ふたつの国では時計が違う時間を示している。','日本とスイスの間には、今の季節では8時間の時差がある。君の時間から考えてみよう。','君のいる場所から時計を解き明かそう。答えは2330。'],evidence:'時計の欠片：2330',type:'code',answer:'2330',placeholder:'例：0930'},
 {title:'秘密の操作',label:'08 / HANDPRINT',story:'星座カードには、解除の順番を示す4つの絵が刻まれている。\n絵を左から順に読み、再現しよう。',hint:['最初は軽く触れる絵が2つ続いている。','丸、丸、横線、矢印を、タップ、タップ、長押し、右スワイプで再現する。'],evidence:'指先の欠片：絵の並びと操作を一致させる',type:'gesture'},
 {title:'最後の推理',label:'09 / WHO SENT IT',story:'2つの鍵には、それぞれ4つの数字が必要だ。\n使える数字は、0・1・8のみ。\n\nひとつは君自身に刻まれた数字。\nもうひとつは、遠く離れた誰かの数字。\n\n2つの鍵を見つけよ。',hint:['鍵1は君側、鍵2は遠く離れた誰か側の数字。','二人がこの世に誕生した日。'],evidence:'双鍵の欠片：1018 / 0810',type:'dual'},
 {title:'クリスマスの真実',label:'10 / FINAL SEAL',story:'これまでに登場した数字を振り返れ。\n\nすべての数字が、ただの暗号とは限らない。\n2つの数字は、それぞれの始まりを示している。\n\nでは、3つ目の数字には、どんな記憶が隠されている？\n\n最も近い出来事を選べ。',hint:['2つは、それぞれの人生が始まった日。では、残る1つは？','💌 ヒント3\n\nその日、ほんの小さな行動が、今につながる物語のきっかけになった。'],evidence:'プレゼント：A PLACE BETWEEN STARS',type:'choices'}
@@ -150,9 +154,53 @@ const stages=[
 let step=Number(localStorage.getItem('yuga_xmas_step_v2')||-1);
 if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
+let sharedAudioContext=null;
+let organUrl=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
+
+function createOrganUrl(){
+  if(organUrl)return organUrl;
+  const sampleRate=22050;
+  const sequence=[{d:.18,n:660},{d:.48,n:660},{d:.18,n:660},{d:.48,n:660}];
+  const gap=.22;
+  const total=Math.ceil((sequence.reduce((sum,x)=>sum+x.d,0)+gap*3)*sampleRate);
+  const buffer=new ArrayBuffer(44+total*2);
+  const view=new DataView(buffer);
+  function writeString(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}
+  writeString(0,'RIFF');
+  view.setUint32(4,36+total*2,true);
+  writeString(8,'WAVE');
+  writeString(12,'fmt ');
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true);
+  view.setUint16(34,16,true);
+  writeString(36,'data');
+  view.setUint32(40,total*2,true);
+  let position=0;
+  const dataView=view;
+  sequence.forEach((tone,index)=>{
+    const length=Math.ceil(tone.d*sampleRate);
+    for(let i=0;i<length;i++){
+      const t=i/sampleRate;
+      const envelope=Math.min(1,i/(sampleRate*.025),(length-i)/(sampleRate*.035));
+      const sample=(Math.sin(2*Math.PI*tone.n*t)*.42+Math.sin(2*Math.PI*tone.n*2*t)*.12)*envelope;
+      dataView.setInt16(44+position*2,Math.max(-1,Math.min(1,sample))*32767,true);
+      position++;
+    }
+    for(let i=0;i<Math.ceil(gap*sampleRate)&&position<total;i++){
+      dataView.setInt16(44+position*2,0,true);
+      position++;
+    }
+  });
+  organUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+  return organUrl;
+}
 
 function done(){
   if(navigator.vibrate)navigator.vibrate([50,30,80]);
@@ -202,11 +250,11 @@ function render(){
 
   if(s.type==='hold'){
     const b=document.createElement('button');
-    b.style.cssText='width:100%;height:155px;font-size:58px';
+    b.style.cssText='width:100%;height:220px;font-size:72px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none';
     b.textContent='✉️';
     b.onpointerdown=e=>{
       b.setPointerCapture(e.pointerId);
-      holdTimer=setTimeout(()=>{b.textContent='🌠';done()},2200);
+      holdTimer=setTimeout(()=>{b.textContent='🌠';done()},1800);
     };
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(holdTimer)));
     box.appendChild(b);
@@ -218,46 +266,28 @@ function render(){
     scene.className='scene';
     scene.innerHTML='<span id="orb" class="orb">⭐</span><span class="target">🏮</span>';
     box.appendChild(scene);
-    function move(dx,dy){
-      tiltX=Math.max(10,Math.min(90,tiltX+dx));
-      tiltY=Math.max(10,Math.min(90,tiltY+dy));
-      $('orb').style.left=(tiltX-4)+'%';
-      $('orb').style.top=(tiltY-12)+'%';
-      if(tiltX>76&&tiltY>78){
-        window.removeEventListener('deviceorientation',sensor);
+    scene.style.touchAction='none';
+    let dragging=false;
+    const orb=$('orb');
+    orb.onpointerdown=e=>{
+      dragging=true;
+      orb.setPointerCapture(e.pointerId);
+      orb.style.cursor='grabbing';
+    };
+    orb.onpointermove=e=>{
+      if(!dragging)return;
+      const rect=scene.getBoundingClientRect();
+      tiltX=Math.max(10,Math.min(90,(e.clientX-rect.left)/rect.width*100));
+      tiltY=Math.max(10,Math.min(90,(e.clientY-rect.top)/rect.height*100));
+      orb.style.left=(tiltX-4)+'%';
+      orb.style.top=(tiltY-12)+'%';
+      if(tiltX>72&&tiltY>72){
+        dragging=false;
         done();
       }
-    }
-    function sensor(e){
-      if(step!==1||e.gamma==null||e.beta==null)return;
-      move(Math.max(-5,Math.min(5,e.gamma/8)),Math.max(-5,Math.min(5,(e.beta-35)/8)));
-    }
-    const cross=document.createElement('div');
-    cross.className='cross';
-    const cells=[['blank'],['↑',0,-12],['blank'],['←',-12,0],['●',0,0],['→',12,0],['blank'],['↓',0,12],['blank']];
-    cells.forEach(a=>{
-      const b=document.createElement('button');
-      b.className=a[0]==='blank'?'blank':'secondary';
-      b.textContent=a[0]==='blank'?'':a[0];
-      b.onclick=()=>move(a[1]||0,a[2]||0);
-      cross.appendChild(b);
-    });
-    box.appendChild(cross);
-    const sensorButton=document.createElement('button');
-    sensorButton.className='secondary';
-    sensorButton.style.marginTop='10px';
-    sensorButton.textContent='スマホを傾ける';
-    sensorButton.onclick=async()=>{
-      try{
-        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-          const permission=await DeviceOrientationEvent.requestPermission();
-          if(permission!=='granted')throw new Error();
-        }
-        window.addEventListener('deviceorientation',sensor);
-        feedback('傾きセンサーを有効化しました。矢印でも操作できます。');
-      }catch{feedback('このブラウザでは矢印で操作してください。')}
     };
-    box.appendChild(sensorButton);
+    orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
+    orb.onpointercancel=()=>{dragging=false;orb.style.cursor='grab'};
   }
 
   else if(s.type==='code'){
@@ -292,19 +322,27 @@ function render(){
   }
 
   else if(s.type==='sound'){
-    const chime=document.createElement('div');
-    chime.className='chime';
-    chime.innerHTML='<button>·</button><button>—</button><button>·</button><button>—</button>';
-    box.appendChild(chime);
     const play=document.createElement('button');
     play.className='secondary';
     play.style.width='100%';
     play.style.marginTop='10px';
-    play.textContent='🔊 オルゴールを聴く';
-    play.onclick=()=>{
+    play.textContent='🔔 オルゴールを鳴らす';
+    play.onclick=async()=>{
+      feedback('オルゴールを再生中 ✦');
+      try{
+        const audio=new Audio(createOrganUrl());
+        audio.volume=.7;
+        await audio.play();
+        return;
+      }catch{
+        feedback('オルゴールを再生中 ✦');
+      }
       const C=window.AudioContext||window.webkitAudioContext;
       if(!C){feedback('オルゴールの音を聞き取れない場合は、ヒントを確認してみよう。');return}
-      const ctx=new C();let t=ctx.currentTime+.12;
+      const ctx=sharedAudioContext&&sharedAudioContext.state!=='closed'?sharedAudioContext:new C();
+      sharedAudioContext=ctx;
+      if(ctx.state==='suspended')await ctx.resume();
+      let t=ctx.currentTime+.12;
       [.18,.48,.18,.48].forEach((duration,i)=>{
         const o=ctx.createOscillator(),g=ctx.createGain();
         o.type='sine';o.frequency.value=[660,660,660,660][i];
@@ -316,6 +354,9 @@ function render(){
       });
     };
     box.appendChild(play);
+    if(sharedAudioContext&&sharedAudioContext.state==='running'){
+      setTimeout(()=>play.click(),250);
+    }
     answerForm(s.placeholder,s.answer);
   }
 
@@ -324,37 +365,118 @@ function render(){
     card.className='scene';
     card.innerHTML='<div id="rotCard" class="rotate-card">????</div>';
     box.appendChild(card);
-    const rotate=document.createElement('button');
-    rotate.className='secondary';
-    rotate.style.width='100%';
-    rotate.textContent='スマホを180°回す';
-    rotate.onclick=()=>{$('rotCard').textContent='0605';$('rotCard').style.transform='rotate(0deg)'};
-    box.appendChild(rotate);
+    let revealed=false;
+    function reveal(){
+      if(revealed||step!==4)return;
+      revealed=true;
+      $('rotCard').textContent='0605';
+      $('rotCard').style.transform='rotate(0deg)';
+      feedback('カードの裏から数字が浮かび上がった。');
+    }
+    let lastAngle=typeof window.orientation==='number'
+      ? window.orientation
+      : window.screen&&typeof window.screen.orientation?.angle==='number'
+        ? window.screen.orientation.angle
+        : 0;
+    function checkUpsideDown(){
+      let angle=typeof window.orientation==='number'
+        ? window.orientation
+        : window.screen&&typeof window.screen.orientation?.angle==='number'
+          ? window.screen.orientation.angle
+          : 0;
+      if(Math.abs(angle)===180&&angle!==lastAngle)reveal();
+      lastAngle=angle;
+    }
+    window.addEventListener('orientationchange',checkUpsideDown);
+    if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
+      window.screen.orientation.addEventListener('change',checkUpsideDown);
+    }
+    let baselineBeta=null;
+    function checkBeta(e){
+      if(step!==4||e.beta==null)return;
+      if(baselineBeta===null){
+        baselineBeta=e.beta;
+        return;
+      }
+      const difference=Math.abs(e.beta-baselineBeta);
+      if(difference>100)reveal();
+    }
+    window.addEventListener('deviceorientation',checkBeta);
     answerForm(s.placeholder,s.answer);
   }
 
   else if(s.type==='room'){
+    const memo=document.createElement('div');
+    memo.className='note';
+    memo.innerHTML='<strong>最初に表示する探索メモ</strong><br><br>最初に失うのは、取り戻せないもの。<br>次に消えるのは、二人を隔てるもの。<br>最後に出会うのは、触れることのできない自分。<br><br>3つの場所を正しい順番で選べ。';
+    box.appendChild(memo);
+    const answerBox=document.createElement('div');
+    answerBox.className='clues';
+    answerBox.style.margin='14px 0';
+    let selected=[];
     const room=document.createElement('div');
     room.className='grid-room';
-    const labels=['窓','棚','星','机','机','本','鏡','椅子','本棚'];
-    const wanted=[0,4,8], found=[];
-    labels.forEach((label,i)=>{
+    const items=[
+      ['🛏️','ベッド'],
+      ['🍳','キッチン'],
+      ['🥋','道着'],
+      ['🚪','ドア'],
+      ['🪞','鏡'],
+      ['📱','スマホ'],
+      ['🎨','絵の具'],
+      ['🧊','冷蔵庫'],
+      ['🪑','机']
+    ];
+    const wanted=['キッチン','机','鏡'];
+    items.forEach((label,i)=>{
       const b=document.createElement('button');
       b.className='secondary';
-      b.textContent=label;
+      b.textContent=label[0];
+      b.title=label[1];
+      b.setAttribute('aria-label',label[1]);
       b.onclick=()=>{
-        if(wanted[found.length]!==i){
-          feedback('探索の順番が違う。星図の手掛かりを見直そう。');
-          found.splice(0);
-          room.querySelectorAll('button').forEach(x=>x.classList.remove('found'));
+        if(selected.length>=3)return;
+        if(selected.includes(label[1])){
+          feedback('同じ場所はもう一度選べない。');
           return;
         }
-        found.push(i);b.classList.add('found');b.textContent=['🌙','🔑','📜'][found.length-1];
-        if(found.length===3)done();
+        selected.push(label[1]);
+        b.classList.add('found');
+        updateAnswer();
       };
       room.appendChild(b);
     });
     box.appendChild(room);
+    function updateAnswer(){
+      answerBox.innerHTML='<div class="clue"><b>①</b>'+ (selected[0]||'［選択］')+'</div><div class="clue"><b>②</b>'+ (selected[1]||'［選択］')+'</div><div class="clue"><b>③</b>'+ (selected[2]||'［選択］')+'</div>';
+    }
+    updateAnswer();
+    box.appendChild(answerBox);
+    const controls=document.createElement('div');
+    controls.className='actions';
+    const reset=document.createElement('button');
+    reset.className='secondary';
+    reset.textContent='選び直す';
+    reset.onclick=()=>{
+      selected=[];
+      room.querySelectorAll('button').forEach(b=>b.classList.remove('found'));
+      updateAnswer();
+      feedback('選択をリセットした。');
+    };
+    const unlock=document.createElement('button');
+    unlock.textContent='🔓 解錠する';
+    unlock.onclick=()=>{
+      if(selected.length!==3){
+        feedback('3つの場所を選んでから解錠する。');
+        return;
+      }
+      if(selected.join('|')===wanted.join('|'))done();
+      else{
+        feedback('扉は開かない。選んだ順番を見直そう。');
+      }
+    };
+    controls.append(reset,unlock);
+    box.appendChild(controls);
   }
 
   else if(s.type==='gesture'){
@@ -504,7 +626,8 @@ function render(){
 $('hint').onclick=()=>{
   const hints=stages[step].hint;
   $('hintText').classList.remove('hidden');
-  $('hintText').textContent=hints[Math.min(hintIndex++,hints.length-1)];
+  if(step===5)$('hintText').innerHTML=hints[Math.min(hintIndex++,hints.length-1)];
+  else $('hintText').textContent=hints[Math.min(hintIndex++,hints.length-1)];
 };
 $('notes').onclick=()=>{
   $('notesText').classList.toggle('hidden');
@@ -516,7 +639,33 @@ $('reset').onclick=()=>{
     step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
-$('start').onclick=()=>{step=0;localStorage.setItem('yuga_xmas_step_v2',step);render()};
+$('start').onclick=()=>{
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){
+      sharedAudioContext=sharedAudioContext||new C();
+      sharedAudioContext.resume().catch(()=>{});
+      const o=sharedAudioContext.createOscillator();
+      const g=sharedAudioContext.createGain();
+      g.gain.value=0.0001;
+      o.connect(g);g.connect(sharedAudioContext.destination);
+      o.start();o.stop(sharedAudioContext.currentTime+.01);
+    }
+  }catch{}
+  Promise.resolve().then(async()=>{
+    try{
+      if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+        await DeviceOrientationEvent.requestPermission();
+      }
+      if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+        await DeviceMotionEvent.requestPermission();
+      }
+    }catch{}
+  });
+  step=0;
+  localStorage.setItem('yuga_xmas_step_v2',step);
+  render();
+};
 render();
 })();
 </script>
