@@ -158,6 +158,9 @@ input:focus,button:focus-visible{outline:3px solid #d7b873;outline-offset:3px}
     <p>これからもよろしくね。</p>
     <p><strong>大好きだよ。</strong></p>
   </div>
+  <div style="text-align:center;margin-top:18px">
+    <button id="backToStart">最初のページに戻る</button>
+  </div>
   <div class="footer">I wasn't searching for a star. But you became part of my sky.</div>
 </section>
 </main>
@@ -373,6 +376,12 @@ function render(){
         dragging=false;
         done();
       }
+    };
+    $('backToStart').onclick=()=>{
+      if(typeof stopBackgroundTrack==='function')stopBackgroundTrack();
+      localStorage.removeItem('yuga_xmas_step_v2');
+      step=-1;
+      render();
     };
     orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
     orb.onpointercancel=()=>{dragging=false;orb.style.cursor='grab'};
