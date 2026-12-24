@@ -188,22 +188,6 @@ let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,h
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
-let backgroundTrack=null;
-function startBackgroundTrack(){
-  if(!backgroundTrack){
-    backgroundTrack=new Audio('2.mp3');
-    backgroundTrack.loop=true;
-    backgroundTrack.preload='auto';
-  }
-  backgroundTrack.volume=.08;
-  backgroundTrack.play().catch(()=>{});
-}
-function stopBackgroundTrack(){
-  if(!backgroundTrack)return;
-  backgroundTrack.pause();
-  backgroundTrack.currentTime=0;
-}
-
 function done(){
   if(navigator.vibrate)navigator.vibrate([50,30,80]);
   feedback('正解。星図に新しい欠片が刻まれた ✦');
@@ -624,13 +608,11 @@ $('notes').onclick=()=>{
     (step===0?'まだ欠片はない。':stages.slice(0,step).map((s,i)=>`${i+1}. ${s.evidence}`).join('<br>'));
 };
 $('reset').onclick=()=>{
-  stopBackgroundTrack();
   if(confirm('星図の進行状況を消して最初から始めますか？')){
       step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
 $('backToStart').onclick=()=>{
-  stopBackgroundTrack();
   localStorage.removeItem('yuga_xmas_step_v2');
   step=-1;
   show('intro');
@@ -639,7 +621,6 @@ $('backToStart').onclick=()=>{
   window.scrollTo({top:0,behavior:'smooth'});
 };
 $('start').onclick=()=>{
-  startBackgroundTrack();
   const gift=document.createElement('div');
   gift.className='gift-opening';
   gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました</p></div>';
