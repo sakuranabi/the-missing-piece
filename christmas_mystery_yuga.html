@@ -185,78 +185,23 @@ const stages=[
 let step=Number(localStorage.getItem('yuga_xmas_step_v2')||-1);
 if(!Number.isInteger(step)||step<-1||step>10)step=-1;
 let hintIndex=0,sequence='',gestureIndex=0,gestureStart=null,tiltX=30,tiltY=70,holdTimer=null;
-let sharedAudioContext=null;
-let organUrl=null;
 
 function show(id){['intro','game','ending'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function feedback(text){$('feedback').textContent=text}
-
-function playOpeningFanfare(){
-  const C=window.AudioContext||window.webkitAudioContext;
-  if(!C)return;
-  try{
-    sharedAudioContext=sharedAudioContext||new C();
-    if(sharedAudioContext.state==='suspended')sharedAudioContext.resume();
-    const notes=[523.25,659.25,783.99,1046.5];
-    let t=sharedAudioContext.currentTime+.08;
-    notes.forEach((frequency,index)=>{
-      const oscillator=sharedAudioContext.createOscillator();
-      const gain=sharedAudioContext.createGain();
-      oscillator.type='triangle';
-      oscillator.frequency.value=frequency;
-      oscillator.connect(gain);
-      gain.connect(sharedAudioContext.destination);
-      gain.gain.setValueAtTime(.001,t);
-      gain.gain.linearRampToValueAtTime(.10,t+.025);
-      gain.gain.setValueAtTime(.10,t+.22);
-      gain.gain.linearRampToValueAtTime(.001,t+.38);
-      oscillator.start(t);
-      oscillator.stop(t+.40);
-      t+=.34;
-    });
-  }catch{}
+let backgroundTrack=null;
+function startBackgroundTrack(){
+  if(!backgroundTrack){
+    backgroundTrack=new Audio('2.mp3');
+    backgroundTrack.loop=true;
+    backgroundTrack.preload='auto';
+  }
+  backgroundTrack.volume=.08;
+  backgroundTrack.play().catch(()=>{});
 }
-
-function createOrganUrl(){
-  if(organUrl)return organUrl;
-  const sampleRate=22050;
-  const sequence=[{d:.18,n:660},{d:.48,n:660},{d:.18,n:660},{d:.48,n:660}];
-  const gap=.22;
-  const total=Math.ceil((sequence.reduce((sum,x)=>sum+x.d,0)+gap*3)*sampleRate);
-  const buffer=new ArrayBuffer(44+total*2);
-  const view=new DataView(buffer);
-  function writeString(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}
-  writeString(0,'RIFF');
-  view.setUint32(4,36+total*2,true);
-  writeString(8,'WAVE');
-  writeString(12,'fmt ');
-  view.setUint32(16,16,true);
-  view.setUint16(20,1,true);
-  view.setUint16(22,1,true);
-  view.setUint32(24,sampleRate,true);
-  view.setUint32(28,sampleRate*2,true);
-  view.setUint16(32,2,true);
-  view.setUint16(34,16,true);
-  writeString(36,'data');
-  view.setUint32(40,total*2,true);
-  let position=0;
-  const dataView=view;
-  sequence.forEach((tone,index)=>{
-    const length=Math.ceil(tone.d*sampleRate);
-    for(let i=0;i<length;i++){
-      const t=i/sampleRate;
-      const envelope=Math.min(1,i/(sampleRate*.025),(length-i)/(sampleRate*.035));
-      const sample=(Math.sin(2*Math.PI*tone.n*t)*.42+Math.sin(2*Math.PI*tone.n*2*t)*.12)*envelope;
-      dataView.setInt16(44+position*2,Math.max(-1,Math.min(1,sample))*32767,true);
-      position++;
-    }
-    for(let i=0;i<Math.ceil(gap*sampleRate)&&position<total;i++){
-      dataView.setInt16(44+position*2,0,true);
-      position++;
-    }
-  });
-  organUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
-  return organUrl;
+function stopBackgroundTrack(){
+  if(!backgroundTrack)return;
+  backgroundTrack.pause();
+  backgroundTrack.currentTime=0;
 }
 
 function done(){
@@ -394,41 +339,6 @@ function render(){
   }
 
   else if(s.type==='sound'){
-    const play=document.createElement('button');
-    play.className='secondary';
-    play.style.width='100%';
-    play.style.marginTop='10px';
-    play.textContent='🔔 オルゴールを鳴らす';
-    play.onclick=async()=>{
-      feedback('オルゴールを再生中 ✦');
-      try{
-        const audio=new Audio(createOrganUrl());
-        audio.volume=.7;
-        await audio.play();
-        return;
-      }catch{
-        feedback('オルゴールを再生中 ✦');
-      }
-      const C=window.AudioContext||window.webkitAudioContext;
-      if(!C){feedback('オルゴールの音を聞き取れない場合は、ヒントを確認してみよう。');return}
-      const ctx=sharedAudioContext&&sharedAudioContext.state!=='closed'?sharedAudioContext:new C();
-      sharedAudioContext=ctx;
-      if(ctx.state==='suspended')await ctx.resume();
-      let t=ctx.currentTime+.12;
-      [.18,.48,.18,.48].forEach((duration,i)=>{
-        const o=ctx.createOscillator(),g=ctx.createGain();
-        o.type='sine';o.frequency.value=[660,660,660,660][i];
-        o.connect(g);g.connect(ctx.destination);
-        g.gain.setValueAtTime(.001,t);
-        g.gain.linearRampToValueAtTime(.12,t+.025);
-        g.gain.linearRampToValueAtTime(.001,t+duration);
-        o.start(t);o.stop(t+duration+.02);t+=duration+.28;
-      });
-    };
-    box.appendChild(play);
-    if(sharedAudioContext&&sharedAudioContext.state==='running'){
-      setTimeout(()=>play.click(),250);
-    }
     answerForm(s.placeholder,s.answer);
   }
 
@@ -714,11 +624,13 @@ $('notes').onclick=()=>{
     (step===0?'まだ欠片はない。':stages.slice(0,step).map((s,i)=>`${i+1}. ${s.evidence}`).join('<br>'));
 };
 $('reset').onclick=()=>{
+  stopBackgroundTrack();
   if(confirm('星図の進行状況を消して最初から始めますか？')){
       step=-1;localStorage.removeItem('yuga_xmas_step_v2');render();
   }
 };
 $('backToStart').onclick=()=>{
+  stopBackgroundTrack();
   localStorage.removeItem('yuga_xmas_step_v2');
   step=-1;
   show('intro');
@@ -727,24 +639,12 @@ $('backToStart').onclick=()=>{
   window.scrollTo({top:0,behavior:'smooth'});
 };
 $('start').onclick=()=>{
-  playOpeningFanfare();
+  startBackgroundTrack();
   const gift=document.createElement('div');
   gift.className='gift-opening';
   gift.innerHTML='<div><div class="gift-icon">🎁</div><p>君にプレゼントが届きました</p></div>';
   document.body.appendChild(gift);
   setTimeout(()=>gift.remove(),3900);
-  try{
-    const C=window.AudioContext||window.webkitAudioContext;
-    if(C){
-      sharedAudioContext=sharedAudioContext||new C();
-      sharedAudioContext.resume().catch(()=>{});
-      const o=sharedAudioContext.createOscillator();
-      const g=sharedAudioContext.createGain();
-      g.gain.value=0.0001;
-      o.connect(g);g.connect(sharedAudioContext.destination);
-      o.start();o.stop(sharedAudioContext.currentTime+.01);
-    }
-  }catch{}
   Promise.resolve().then(async()=>{
     try{
       if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
