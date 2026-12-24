@@ -382,6 +382,7 @@ function render(){
       localStorage.removeItem('yuga_xmas_step_v2');
       step=-1;
       render();
+      window.scrollTo({top:0,behavior:'smooth'});
     };
     orb.onpointerup=()=>{dragging=false;orb.style.cursor='grab'};
     orb.onpointercancel=()=>{dragging=false;orb.style.cursor='grab'};
