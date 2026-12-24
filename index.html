@@ -389,46 +389,6 @@ function render(){
     if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.addEventListener==='function'){
       window.screen.orientation.addEventListener('change',checkUpsideDown);
     }
-    let baselineBeta=null;
-    function checkDeviceRotation(e){
-      if(step!==4||e.beta==null)return;
-      if(baselineBeta===null)baselineBeta=e.beta;
-      if(Math.abs(e.beta-baselineBeta)>100||Math.abs(e.beta)>=140)reveal();
-    }
-    let baselineZ=null;
-    function checkDeviceGravity(e){
-      if(step!==4||!e.accelerationIncludingGravity)return;
-      const z=e.accelerationIncludingGravity.z;
-      if(z==null)return;
-      if(baselineZ===null)baselineZ=z;
-      if(Math.abs(z-baselineZ)>12||z<-7)reveal();
-    }
-    window.addEventListener('deviceorientation',checkDeviceRotation);
-    window.addEventListener('devicemotion',checkDeviceGravity);
-    (async()=>{
-      try{
-        if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-          await DeviceOrientationEvent.requestPermission();
-        }
-        if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-          await DeviceMotionEvent.requestPermission();
-        }
-      }catch{}
-      window.addEventListener('deviceorientation',checkDeviceRotation);
-      window.addEventListener('devicemotion',checkDeviceGravity);
-    })();
-    let gestureStartY=null;
-    card.style.touchAction='none';
-    card.onpointerdown=e=>{
-      gestureStartY=e.clientY;
-      card.setPointerCapture(e.pointerId);
-    };
-    card.onpointerup=e=>{
-      if(gestureStartY===null)return;
-      const distance=e.clientY-gestureStartY;
-      if(Math.abs(distance)>=80)reveal();
-      gestureStartY=null;
-    };
     card.onpointercancel=()=>{gestureStartY=null};
     answerForm(s.placeholder,s.answer);
   }
